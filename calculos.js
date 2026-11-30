@@ -4,8 +4,13 @@
 // El ahorro está en un depósito a plazo en pesos que se renueva (por omisión cada 30 días) a una tasa expresada en base
 // a 30 días. En cada renovación se cobran los intereses del periodo, se agrega el aporte del mes de cada hija y, si
 // corresponde, se retira dinero. La meta de cada hija está en UF: el saldo en pesos se convierte con la UF del día.
+//
+// Principio: cada hija recibe lo mismo en términos reales. La meta es UF 100 y se paga en pesos con la UF del día en
+// que se retira: si a Piti le toca con la UF a $ 45.000, recibe $ 4.500.000; si a Emi le toca con la UF a $ 60.000,
+// recibe $ 6.000.000. Al retirar se sugiere exactamente la meta por la UF del día; si a la hija le falta algo, se
+// completa con un aporte en esa misma renovación, y si le sobra, el sobrante pasa a la que aún no cumple la edad.
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 /* ---------- Fechas: claves «AAAA-MM-DD» en la hora del iPhone (Chile) ---------- */
 const pad = (n) => (n < 10 ? '0' : '') + n;
@@ -65,7 +70,9 @@ export const numeroTexto = (n, d = 2) => (n == null || n === '' ? '' : nf(n, d).
 // hijas: { id, nombre, nacimiento: 'AAAA-MM-DD', meta: UF, edad: años }
 // movimientos (en orden de fecha):
 //   inicio:     { id, tipo: 'inicio', fecha, dias, tasa, uf, capital: { hija: pesos }, nota }
-//   renovacion: { id, tipo: 'renovacion', fecha, dias, tasa, uf, saldo: pesos | null, aportes: { hija: pesos }, retiros: { hija: pesos }, nota }
+//   renovacion: { id, tipo: 'renovacion', fecha, dias, tasa, uf, saldo: pesos | null, aportes: { hija: pesos }, retiros: { hija: pesos },
+//                 traspasos: [hija], nota }
+//   «traspasos»: hijas cuyo saldo, después del retiro, pasa a las que aún no cumplen la edad de la meta.
 //   «tasa» es el % del banco en base a 30 días (0,30 = 0,30 % cada 30 días); «uf», el valor de la UF de esa fecha;
 //   «saldo», lo que el banco informó al vencer (capital más intereses) antes del aporte, si se anotó.
 // supuestos: inflación para proyectar en UF: 'uf12' (variación de la UF en 12 meses), 'meta' (3 % del Banco Central)
@@ -121,9 +128,10 @@ export function inflacion(d, ufs) {
 export function estado(d, hoy, ufEn) {
   const D = normalizar(d);
   const ids = D.hijas.map((h) => h.id);
+  const metas = Object.fromEntries(D.hijas.map((h) => [h.id, fechaMeta(h)]));
   const ufDe = (m) => (m.uf > 0 ? m.uf : (ufEn && ufEn(m.fecha)) || null);
   const por = {};
-  ids.forEach((id) => { por[id] = { capital: 0, aportado: 0, aportadoUF: 0, intereses: 0, retirado: 0, puntos: [] }; });
+  ids.forEach((id) => { por[id] = { capital: 0, aportado: 0, aportadoUF: 0, intereses: 0, retirado: 0, traspaso: 0, puntos: [] }; });
   const periodos = [];
   let actual = null;           // periodo en curso: { fecha, dias, tasa, capital: { id: pesos }, total, mov }
   const total = (o) => ids.reduce((s, id) => s + o[id], 0);
@@ -152,16 +160,32 @@ export function estado(d, hoy, ufEn) {
     if (actual.total > 0 && repartido !== interes) { const mayor = ids.slice().sort((a, b) => actual.capital[b] - actual.capital[a])[0]; partes[mayor] += interes - repartido; }
     ids.forEach((id) => { por[id].capital += partes[id]; por[id].intereses += partes[id]; });
     periodos.push({ id: actual.mov.id, desde: actual.fecha, hasta: m.fecha, vence: sumarDias(actual.fecha, actual.dias), dias: actual.dias, diasEf, tasa: actual.tasa, capital: actual.total, interes, estimado, fuente: banco != null ? 'banco' : 'estimado', partes });
-    // 2. Retiros y aportes del mes
+    // 2. Aportes del mes (antes del retiro, para poder completar la meta de quien la retira)
     const u = ufDe(m);
     ids.forEach((id) => {
-      const r = Math.min(monto(m.retiros, id), por[id].capital);
-      por[id].capital -= r; por[id].retirado += r;
       const a = monto(m.aportes, id);
       por[id].capital += a; por[id].aportado += a;
       if (u && a) por[id].aportadoUF += a / u;
     });
-    // 3. Empieza el periodo nuevo
+    // 3. Retiros, sin pasar de lo que tiene cada una
+    ids.forEach((id) => {
+      const r = Math.min(monto(m.retiros, id), por[id].capital);
+      por[id].capital -= r; por[id].retirado += r;
+    });
+    // 4. Traspasos: lo que queda a las indicadas pasa a las que aún no cumplen la edad, según su capital
+    const dan = (Array.isArray(m.traspasos) ? m.traspasos : []).filter((id) => ids.includes(id) && por[id].capital > 0);
+    const reciben = ids.filter((id) => !dan.includes(id) && metas[id] > m.fecha);
+    if (dan.length && reciben.length) {
+      const pasa = dan.reduce((s, id) => s + por[id].capital, 0);
+      const base = reciben.reduce((s, id) => s + por[id].capital, 0);
+      let dado = 0;
+      reciben.forEach((id, i) => {
+        const parte = i === reciben.length - 1 ? pasa - dado : Math.round(pasa * (base > 0 ? por[id].capital / base : 1 / reciben.length));
+        por[id].capital += parte; por[id].traspaso += parte; dado += parte;
+      });
+      dan.forEach((id) => { por[id].traspaso -= por[id].capital; por[id].capital = 0; });
+    }
+    // 5. Empieza el periodo nuevo
     actual = { fecha: m.fecha, dias: +m.dias || 30, tasa: +m.tasa || 0, capital: Object.fromEntries(ids.map((id) => [id, por[id].capital])), mov: m };
     actual.total = total(actual.capital);
     punto(m.fecha, u);
@@ -176,11 +200,11 @@ export function estado(d, hoy, ufEn) {
     ids.forEach((id) => {
       const dev = actual.total > 0 ? actual.capital[id] * actual.tasa / 100 * transcurridos / 30 : 0;
       const p = por[id];
-      res.hijas[id] = { capital: p.capital, devengado: dev, saldo: p.capital + dev, aportado: p.aportado, aportadoUF: p.aportadoUF, intereses: p.intereses + dev, retirado: p.retirado, puntos: p.puntos,
+      res.hijas[id] = { capital: p.capital, devengado: dev, saldo: p.capital + dev, aportado: p.aportado, aportadoUF: p.aportadoUF, intereses: p.intereses + dev, retirado: p.retirado, traspaso: p.traspaso, puntos: p.puntos,
         alVencer: actual.total > 0 ? Math.round(alVencer * actual.capital[id] / actual.total) : 0 };
       res.total.pesos += p.capital + dev; res.total.devengado += dev;
     });
-  } else ids.forEach((id) => { res.hijas[id] = { capital: 0, devengado: 0, saldo: 0, aportado: 0, aportadoUF: 0, intereses: 0, retirado: 0, puntos: [], alVencer: 0 }; });
+  } else ids.forEach((id) => { res.hijas[id] = { capital: 0, devengado: 0, saldo: 0, aportado: 0, aportadoUF: 0, intereses: 0, retirado: 0, traspaso: 0, puntos: [], alVencer: 0 }; });
   return res;
 }
 
@@ -217,8 +241,11 @@ export function resumen(d, hoy, ufHoy, ufs, ufEn) {
     const x = e.hijas[h.id];
     const fecha = fechaMeta(h);
     const saldoUF = ufHoy > 0 ? x.saldo / ufHoy : null;
+    // UF estimada para el cumpleaños (con la inflación supuesta) y lo que recibiría en pesos ese día
+    const ufMeta = ufHoy > 0 ? (fecha <= hoy ? ufHoy : ufHoy * Math.pow(1 + inf.valor / 100, dias(hoy, fecha) / 365)) : null;
     const r = { hija: h, fecha, faltanDias: dias(hoy, fecha), cumplida: fecha <= hoy, saldo: x.saldo, saldoUF, capital: x.capital, devengado: x.devengado, aportado: x.aportado, aportadoUF: x.aportadoUF,
-      intereses: x.intereses, retirado: x.retirado, puntos: x.puntos, alVencer: x.alVencer, avance: saldoUF != null && h.meta > 0 ? saldoUF / h.meta : 0 };
+      intereses: x.intereses, retirado: x.retirado, traspaso: x.traspaso, puntos: x.puntos, alVencer: x.alVencer, avance: saldoUF != null && h.meta > 0 ? saldoUF / h.meta : 0,
+      ufMeta, pesosMeta: ufMeta ? h.meta * ufMeta : null };
     if (!r.cumplida && saldoUF != null && act) {
       const p = proyeccion({ hoy, saldoUF, meta: h.meta, fecha, proxima: act.vence, dias: act.dias, tasa: act.tasa, inflacion: inf.valor });
       Object.assign(r, { cuota: p.cuota, aportes: p.aportes, fechas: p.fechas, falta: p.falta, cubierta: p.cubierta, camino: p.camino, cuotaPesos: p.cuota != null ? p.cuota * ufHoy : null });
@@ -233,6 +260,23 @@ export function resumen(d, hoy, ufHoy, ufs, ufEn) {
 
 // Aporte sugerido en pesos para una fecha: la cuota en UF por la UF de ese día, redondeada hacia arriba a miles
 export const sugerido = (cuotaUF, ufDia) => (cuotaUF > 0 && ufDia > 0 ? Math.ceil(cuotaUF * ufDia / 1000) * 1000 : 0);
+
+// Retiro de una hija que ya cumplió la edad, en una renovación con fecha «fecha» y UF «ufDia»: le corresponde la meta
+// por la UF de ese día (en pesos, sin decimales). Si su parte estimada al renovar no alcanza, «completar» es el aporte
+// que falta (redondeado hacia arriba a miles); lo que le sobre después del retiro pasa a las demás (traspaso).
+export function retiroSugerido(d, fecha, ufDia) {
+  const D = normalizar(d);
+  const e = estado(D, fecha);
+  const out = {};
+  for (const h of D.hijas) {
+    const x = e.hijas[h.id];
+    if (fechaMeta(h) > fecha || !(x.capital > 0) || !(ufDia > 0)) continue;
+    const corresponde = Math.round(h.meta * ufDia);
+    const parte = Math.round(x.saldo);
+    out[h.id] = { corresponde, parte, completar: parte < corresponde ? Math.ceil((corresponde - parte) / 1000) * 1000 : 0, sobra: Math.max(0, parte - corresponde) };
+  }
+  return out;
+}
 
 /* ---------- Cambios ---------- */
 // Cada cambio es { id, tipo, …datos }. aplicar() lo aplica sobre el contenido del archivo y devuelve una copia.
@@ -281,6 +325,7 @@ export function revisarMovimiento(d, m, hoy) {
   if (m.fecha <= ini.fecha) return 'La renovación debe ser posterior al inicio del depósito (' + fechaCorta(ini.fecha, true) + ').';
   if (D.movimientos.some((x) => x.id !== m.id && x.tipo === 'renovacion' && x.fecha === m.fecha)) return 'Ya hay una renovación ese día.';
   if (m.saldo != null && !(Number.isInteger(m.saldo) && m.saldo > 0)) return 'Revisa el saldo que informó el banco.';
+  if (m.traspasos != null && !(Array.isArray(m.traspasos) && m.traspasos.every((id) => hija(D, id)))) return 'Revisa el traspaso.';
   for (const h of D.hijas) {
     for (const k of ['aportes', 'retiros']) {
       const v = (m[k] || {})[h.id];

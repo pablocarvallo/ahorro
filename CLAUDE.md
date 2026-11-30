@@ -7,8 +7,8 @@ independiente, fuera de las 5 apps.
 - Una sola página (`index.html`) más `calculos.js` (reglas, sin pantalla y con pruebas). Sin dependencias externas.
 - Datos en `ahorro.json` de pablocarvallo/datos, a través de domesticas-api (`/api/datos`, repositorio pablocarvallo/api).
   Nunca escribir llaves en el código. La UF diaria viene de findic.cl, con mindicador.cl de respaldo.
-- Diseño Domésticas 27, acento esmeralda (`--ahorro-*` y `[data-app="ahorro"]` en el bloque APP, porque aún no están en
-  `casa/diseno27/tokens.css`). Los bloques `D27:TOKENS`, `D27:COMP` y `D27:SKINS` se copian con
+- Diseño Domésticas 27, acento esmeralda (`ahorro-*` en `casa/diseno27/tokens.css`, `data-app="ahorro"`). Los bloques
+  `D27:TOKENS`, `D27:COMP` y `D27:SKINS` se copian con
   `casa/herramientas/aplicar-diseno27.py index.html`; lo propio va entre `/*APP:START*/` y `/*APP:END*/`. Los skins
   (Ajustes → Apariencia) solo cambian el aspecto.
 - Zoom con los dedos bloqueado.

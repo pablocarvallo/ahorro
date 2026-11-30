@@ -5,6 +5,12 @@ una** el día que cumplen 18 (Piti el 3 de marzo de 2029 y Emi el 28 de agosto d
 plazo en pesos. Diseño Domésticas 27 con acento esmeralda, skins Vidrio y Tinta electrónica. Publicada en
 **https://pablocarvallo.github.io/ahorro/**.
 
+## Principio: lo mismo para las dos
+
+Cada una recibe lo mismo **en términos reales**: UF 100, pagadas en pesos con la UF del día en que se retiran. Si a
+Piti le toca con la UF a $ 45.000, recibe $ 4.500.000; si cuando Emi cumple 18 la UF está a $ 60.000, ella recibe
+$ 6.000.000. Los aportes se hacen en pesos mes a mes y la meta se sigue en UF.
+
 ## Pantallas
 
 - **Ahorro**: lo ahorrado en UF y en pesos con la UF del día, cuánto falta para que venza el depósito, el **ahorro del
@@ -34,7 +40,13 @@ corresponde, la tasa nueva en base a 30 días y el plazo.
   ((1 + tasa × plazo ÷ 30)^(1 ÷ plazo)) ÷ ((1 + inflación)^(1 ÷ 365)). Se recalcula cada día con el saldo real.
 - **Inflación** (Ajustes → Proyección): variación de la UF en 12 meses (por omisión; si falta la UF de hace un año, la
   meta), meta del Banco Central (3 %) o una fija.
-- **Al cumplir la edad**: la hija deja de tener cuota; al renovar se propone retirar su parte.
+- **Al cumplir la edad**: la hija deja de tener cuota. En la renovación siguiente se sugiere retirar exactamente su meta
+  por la UF de ese día; si su parte no alcanza, un aporte para completarla, y lo que le sobre pasa a la que sigue
+  ahorrando (traspaso, según el capital de cada una). En una renovación, el orden es: intereses, aportes, retiros y
+  traspasos.
+- **Precisión**: como la cuota se recalcula en cada renovación con el saldo real, una inflación distinta de la supuesta
+  o un mes con menos aporte se corrigen solos. Solo queda el error de los días entre el último aporte y el cumpleaños
+  (menos de UF 1 con 4 puntos de diferencia en la inflación), y el retiro lo deja exacto (`pruebas/simulacion.test.js`).
 
 ## Datos
 
@@ -61,11 +73,13 @@ Las versiones nuevas llegan solas al abrir la app.
 
 - Una sola página (`index.html`) más `calculos.js` (reglas, sin pantalla). Sin dependencias externas.
 - Diseño: los bloques `D27:TOKENS`, `D27:COMP` y `D27:SKINS` se copian desde `casa/diseno27/` con
-  `python3 casa/herramientas/aplicar-diseno27.py index.html`; lo propio va entre `/*APP:START*/` y `/*APP:END*/`,
-  incluido el acento esmeralda (`--ahorro-*` y `[data-app="ahorro"]`), que aún no está en `casa/diseno27/`.
+  `python3 casa/herramientas/aplicar-diseno27.py index.html`, incluido el acento esmeralda (`ahorro-*` y
+  `[data-app="ahorro"]`); lo propio va entre `/*APP:START*/` y `/*APP:END*/`.
 - Pruebas: `TZ=America/Santiago node --test pruebas/*.test.js`.
 - Al publicar, subir `VERSION` en `calculos.js` y `CACHE` en `sw.js`.
 
 ## Versiones
 
+- **1.1.0** (30 nov 2026): retiro exacto de la meta con la UF del día, aporte para completarla y traspaso del sobrante;
+  lo que recibirá cada una en pesos; simulación de punta a punta en las pruebas.
 - **1.0.0** (30 nov 2026): primera versión.

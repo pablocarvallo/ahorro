@@ -182,3 +182,28 @@ test('Serie de la UF de findic.cl', () => {
   assert.equal(C.ufEnSerie(s, '2026-11-29', true), null);
   assert.equal(C.ufEnSerie(s, '2026-11-01'), null);
 });
+
+test('Retiro al cumplir la edad: meta exacta con la UF del día, aporte para completar y traspaso del sobrante', () => {
+  let d = base();
+  d = C.aplicar(d, { tipo: 'guardarHija', hija: Object.assign({}, C.hija(d, 'piti'), { nacimiento: '2008-12-01' }) });   // cumple 18 el 1 dic 2026
+  const uf = 41600;
+  const s = C.retiroSugerido(d, '2026-12-30', uf);
+  assert.deepEqual(Object.keys(s), ['piti']);
+  assert.equal(s.piti.corresponde, 4160000);
+  const parte = 1688883 + Math.round(Math.round(3377765 * 0.003) * 1688883 / 3377765);
+  assert.equal(s.piti.parte, parte);
+  assert.equal(s.piti.completar, Math.ceil((4160000 - parte) / 1000) * 1000);
+  d = C.aplicar(d, { tipo: 'guardarMovimiento', movimiento: renov({ fecha: '2026-12-30', uf, aportes: { piti: s.piti.completar, emi: 38000 }, retiros: { piti: s.piti.corresponde }, traspasos: ['piti'] }) });
+  const e = C.estado(d, '2026-12-30');
+  assert.equal(e.hijas.piti.retirado, 4160000);
+  assert.equal(e.hijas.piti.capital, 0);
+  const sobra = parte + s.piti.completar - 4160000;
+  assert.ok(sobra >= 0 && sobra < 1000);
+  assert.equal(e.hijas.emi.traspaso, sobra);
+  assert.equal(e.hijas.piti.traspaso, -sobra);
+  assert.equal(e.hijas.emi.capital, 1688882 + Math.round(3377765 * 0.003) - (parte - 1688883) + 38000 + sobra);
+  // Sin traspaso, el sobrante se queda con ella
+  const sin = C.estado(C.aplicar(d, { tipo: 'guardarMovimiento', movimiento: Object.assign({}, d.movimientos[1], { traspasos: [] }) }), '2026-12-30');
+  assert.equal(sin.hijas.piti.capital, sobra);
+  assert.match(C.revisarMovimiento(d, renov({ fecha: '2027-01-29', traspasos: ['otra'] }), '2027-02-01'), /traspaso/);
+});
