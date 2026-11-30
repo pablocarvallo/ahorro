@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b8f68"/><stop offset="1" stop-color="#035c45"/></linearGradient>
+ <radialGradient id="r" cx=".22" cy=".12" r=".75"><stop offset="0" stop-color="#7ff0c4" stop-opacity=".7"/><stop offset="1" stop-color="#7ff0c4" stop-opacity="0"/></radialGradient>
+ <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".98"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient>
+ <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".45" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+ <filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#023b2c" flood-opacity=".55"/></filter>
+ <clipPath id="c"><rect width="1024" height="1024" rx="236"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+ <rect width="1024" height="1024" fill="url(#g)"/>
+ <rect width="1024" height="1024" fill="url(#r)"/>
+ <rect x="6" y="6" width="1012" height="1012" rx="230" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="12"/>
+
+ <circle cx="512" cy="520" r="300" fill="none" stroke="url(#b)" stroke-width="54" stroke-linecap="round" stroke-dasharray="1400 485" transform="rotate(-80 512 520)"/>
+ <g filter="url(#s)">
+  <!-- Brote: tallo y dos hojas -->
+  <rect x="497" y="350" width="30" height="190" rx="15" fill="#fff" fill-opacity=".9"/>
+  <path d="M512 404 C 498 330 430 282 342 292 C 340 372 410 420 512 404 Z" fill="url(#f)"/>
+  <path d="M512 372 C 530 290 600 244 690 256 C 690 340 616 388 512 372 Z" fill="url(#f)"/>
+  <path d="M512 404 C 498 330 430 282 342 292 C 340 372 410 420 512 404 Z M512 372 C 530 290 600 244 690 256 C 690 340 616 388 512 372 Z" fill="none" stroke="url(#rim)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M500 398 C 460 360 420 336 378 318 M524 366 C 566 326 608 302 652 286" stroke="#035c45" stroke-opacity=".28" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Monedas apiladas -->
+  <g>
+   <path d="M300 700 V 744 A 212 58 0 0 0 724 744 V 700 Z" fill="url(#f)"/>
+   <ellipse cx="512" cy="700" rx="212" ry="58" fill="url(#f)"/>
+   <path d="M300 700 V 744 A 212 58 0 0 0 724 744 V 700" fill="none" stroke="url(#rim)" stroke-width="8"/>
+   <ellipse cx="512" cy="700" rx="212" ry="58" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  </g>
+  <g>
+   <path d="M300 622 V 666 A 212 58 0 0 0 724 666 V 622 Z" fill="url(#f)"/>
+   <ellipse cx="512" cy="622" rx="212" ry="58" fill="url(#f)"/>
+   <path d="M300 622 V 666 A 212 58 0 0 0 724 666 V 622" fill="none" stroke="url(#rim)" stroke-width="8"/>
+   <ellipse cx="512" cy="622" rx="212" ry="58" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  </g>
+  <g>
+   <path d="M300 544 V 588 A 212 58 0 0 0 724 588 V 544 Z" fill="url(#f)"/>
+   <ellipse cx="512" cy="544" rx="212" ry="58" fill="url(#f)"/>
+   <path d="M300 544 V 588 A 212 58 0 0 0 724 588 V 544" fill="none" stroke="url(#rim)" stroke-width="8"/>
+   <ellipse cx="512" cy="544" rx="212" ry="58" fill="none" stroke="url(#rim)" stroke-width="8"/>
+   <ellipse cx="512" cy="544" rx="150" ry="36" fill="none" stroke="#035c45" stroke-opacity=".22" stroke-width="10"/>
+  </g>
+  <!-- Separación entre monedas -->
+  <path d="M300 588 A 212 58 0 0 0 724 588 M300 666 A 212 58 0 0 0 724 666 M300 744 A 212 58 0 0 0 724 744" fill="none" stroke="#035c45" stroke-opacity=".3" stroke-width="7"/>
+ </g>
+</g>
+</svg>
