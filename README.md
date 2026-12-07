@@ -80,6 +80,7 @@ Las versiones nuevas llegan solas al abrir la app.
 
 ## Versiones
 
+- **1.2.1** (7 dic 2026): en el skin Blanco y negro, la tarjeta principal pasa a ser blanca como las demás, con un borde negro de 4 px (el doble que las otras) y su letra un paso más gruesa; en oscuro, negra con borde blanco. Solo cambia el aspecto.
 - **1.2.0** (7 dic 2026): **Skin Blanco y negro** en Ajustes → Apariencia, junto a Vidrio y Tinta electrónica, que ahora se eligen en una lista con marca: solo blanco y negro, sin grises, bordes negros de 2 px con las esquinas de iOS 27, tarjeta principal negra, cifras grandes en SF Pro Display liviana, estados sin color (punto lleno, punto hueco, pieza invertida o negrita) y fotos en color; en oscuro, todo invertido. Solo cambia el aspecto.
 - **1.1.0** (30 nov 2026): retiro exacto de la meta con la UF del día, aporte para completarla y traspaso del sobrante;
   lo que recibirá cada una en pesos; simulación de punta a punta en las pruebas.
