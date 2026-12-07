@@ -1,7 +1,7 @@
 // Ahorro · guarda la app para abrirla sin conexión. Siempre intenta primero la versión más nueva (red primero), así
 // index.html y calculos.js llegan juntos; sin señal usa la copia guardada. Los datos van a domesticas-api y la UF viene
 // de findic.cl o mindicador.cl (otros orígenes): no pasan por aquí, y la app guarda su propia copia de la UF.
-const CACHE = 'aho27-v3';
+const CACHE = 'aho27-v4';
 const ARCHIVOS = ['./', 'index.html', 'calculos.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
