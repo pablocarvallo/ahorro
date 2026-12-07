@@ -2,7 +2,7 @@
 
 App de las apps domésticas para el **ahorro de Piti y Emi para sus 18 años**: la meta es tener **UF 100 para cada
 una** el día que cumplen 18 (Piti el 3 de marzo de 2029 y Emi el 28 de agosto de 2032). El ahorro está en un depósito a
-plazo en pesos. Diseño Domésticas 27 con acento esmeralda, skins Vidrio y Tinta electrónica. Publicada en
+plazo en pesos. Diseño Domésticas 27 con acento esmeralda, skins Vidrio, Tinta electrónica y Blanco y negro. Publicada en
 **https://pablocarvallo.github.io/ahorro/**.
 
 ## Principio: lo mismo para las dos
@@ -80,6 +80,7 @@ Las versiones nuevas llegan solas al abrir la app.
 
 ## Versiones
 
+- **1.2.0** (7 dic 2026): **Skin Blanco y negro** en Ajustes → Apariencia, junto a Vidrio y Tinta electrónica, que ahora se eligen en una lista con marca: solo blanco y negro, sin grises, bordes negros de 2 px con las esquinas de iOS 27, tarjeta principal negra, cifras grandes en SF Pro Display liviana, estados sin color (punto lleno, punto hueco, pieza invertida o negrita) y fotos en color; en oscuro, todo invertido. Solo cambia el aspecto.
 - **1.1.0** (30 nov 2026): retiro exacto de la meta con la UF del día, aporte para completarla y traspaso del sobrante;
   lo que recibirá cada una en pesos; simulación de punta a punta en las pruebas.
 - **1.0.0** (30 nov 2026): primera versión.
