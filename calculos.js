@@ -10,7 +10,7 @@
 // recibe $ 6.000.000. Al retirar se sugiere exactamente la meta por la UF del día; si a la hija le falta algo, se
 // completa con un aporte en esa misma renovación, y si le sobra, el sobrante pasa a la que aún no cumple la edad.
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 /* ---------- Fechas: claves «AAAA-MM-DD» en la hora del iPhone (Chile) ---------- */
 const pad = (n) => (n < 10 ? '0' : '') + n;
